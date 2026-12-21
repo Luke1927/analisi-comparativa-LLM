@@ -16,3 +16,4 @@ pyrightconfig.json
 
 # etc
 local/
+test.py
