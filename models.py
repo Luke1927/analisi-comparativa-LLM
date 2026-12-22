@@ -24,6 +24,8 @@ else:
 	]
 
 
+judge = "mistralai/Ministral-8B-Instruct-2410"
+
 # Google Colab funziona in sessioni da 12 ore massime,
 # e dopo ogni sessione si resetta l'ambiente di sviluppo, cancellando
 # tutti gli eventuali modelli scaricati con il nostro `download_models.py`.
