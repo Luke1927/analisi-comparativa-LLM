@@ -1,10 +1,12 @@
-import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-from huggingface_hub import scan_cache_dir
-from models import model_list
 import json
 import os
 import time
+
+import torch
+from huggingface_hub import scan_cache_dir
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+from models import model_list
 
 PROMPT_FILE = "dataset/prompts.json"
 RESPONSE_FILE = "out/responses.jsonl"
@@ -42,7 +44,9 @@ def load_executable_models():
 
 	missing = [m for m in model_list if m not in cached]
 	if missing:
-		print("ATTENZIONE: questi modelli non risultano scaricati (eseguire download_models.py):")
+		print(
+			"ATTENZIONE: questi modelli non risultano scaricati (eseguire download_models.py):"
+		)
 		for m in missing:
 			print(f"  - {m}")
 
@@ -62,7 +66,7 @@ def load_model(model_name):
 		model_name,
 		quantization_config=quant_config,
 		device_map="auto",
-		local_files_only=True
+		local_files_only=True,
 	)
 
 	print("Modello caricato. Device del modello:", model.device)
@@ -82,9 +86,7 @@ def unload_model(model):
 
 def generate_response(model, tokenizer, prompt_text):
 	# INPUT
-	message = [
-		{"role": "user", "content": prompt_text}
-	]
+	message = [{"role": "user", "content": prompt_text}]
 	inputs = tokenizer.apply_chat_template(
 		message,
 		add_generation_prompt=True,
@@ -92,28 +94,26 @@ def generate_response(model, tokenizer, prompt_text):
 		return_dict=True,
 	).to(model.device)
 
-
 	# OUTPUT
 	start = time.time()
 	output = model.generate(
 		**inputs,
 		max_new_tokens=MAX_NEW_TOKENS,
 		do_sample=False,
-		#do_sample=True,
-		#temperature=0.7,
-		#top_p=0.9,
+		# do_sample=True,
+		# temperature=0.7,
+		# top_p=0.9,
 		pad_token_id=tokenizer.eos_token_id,
 	)
 	torch.cuda.synchronize()
 	end = time.time()
 	generation_time = round(end - start, 2)
 
-	new_tokens = output[0][inputs["input_ids"].shape[1]:]
+	new_tokens = output[0][inputs["input_ids"].shape[1] :]
 	token_number = new_tokens.shape[0]
 
 	response = tokenizer.decode(
-		output[0][inputs["input_ids"].shape[1]:],
-		skip_special_tokens=True
+		output[0][inputs["input_ids"].shape[1] :], skip_special_tokens=True
 	)
 
 	return response, generation_time, token_number
@@ -134,12 +134,14 @@ def main():
 			if not (prompt_id in completed_prompts):
 				prompts_to_exec.append(prompt)
 		if len(prompts_to_exec) == 0:
-			print(f"Modello {model_name} già completato. Avanzamento al prossimo modello\n")
+			print(
+				f"Modello {model_name} già completato. Avanzamento al prossimo modello\n"
+			)
 			continue
 
 		try:
 			model, tokenizer = load_model(model_name)
-		except Exception as e:
+		except Exception as e:  # noqa: BLE001
 			print(f"Errore nel caricamento del modello {model_name}:\n\t{e}\n")
 			continue
 
@@ -148,17 +150,19 @@ def main():
 
 		for i in range(prompt_size):
 			prompt = prompts_to_exec[i]
-			print(f"Calcolo inferenza del prompt {i+1} di {prompt_size}...")
+			print(f"Calcolo inferenza del prompt {i + 1} di {prompt_size}...")
 			try:
 				gpu = torch.cuda.get_device_name(0)
-				response, generation_time, token_number = generate_response(model, tokenizer, prompt["prompt"])
+				response, generation_time, token_number = generate_response(
+					model, tokenizer, prompt["prompt"]
+				)
 				record = {
 					"model_name": model_name,
 					"prompt_id": prompt["id"],
 					"response": response,
 					"generation_time": generation_time,
 					"token_number": token_number,
-					"gpu": gpu
+					"gpu": gpu,
 				}
 				line = json.dumps(record, ensure_ascii=False)
 				line += "\n"
@@ -166,8 +170,10 @@ def main():
 					file.write(line)
 			except OSError as e:
 				print(f"Errore di I/O. Esiste la cartella ./out/ ?\n\t{e}")
-			except Exception as e:
-				print(f"Errore nella valutazione del modello {model_name} con il prompt #{prompt['id']}:\n\t{e}")
+			except Exception as e:  # noqa: BLE001
+				print(
+					f"Errore nella valutazione del modello {model_name} con il prompt #{prompt['id']}:\n\t{e}"
+				)
 
 		print()
 		unload_model(model)
