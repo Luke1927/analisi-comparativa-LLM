@@ -36,12 +36,19 @@ Reply with ONLY a JSON object, with no text before or after it, in exactly this 
 
 
 PROMPT_FILE = "dataset/prompts.json"
+RESPONSE_FILE = "out/responses.jsonl"
 
 def load_prompts():
-	with open(PROMPT_FILE, "r", encoding="utf-8") as file:
-		data = json.load(file)
-	return data
+	with open(PROMPT_FILE, "r", encoding="utf-8") as f:
+		prompt_list = json.load(f)
+		return {p["id"]: p for p in prompt_list}
 
+def load_responses():
+	response_list = []
+	with open(RESPONSE_FILE, "r", encoding="utf-8") as f:
+		for line in f:
+			response_list.append(json.loads(line))
+	return {p["id"]: p for p in response_list}
 
 def load_completed_prompts():
 	pass
@@ -142,3 +149,18 @@ def generate_judgment(model, tokenizer, prompt_text):
 		return None
 	parsed_data["generation_time"] = generation_time
 	return parsed_data
+
+def prepare_judge_prompt(question, response, extra):
+	prompt = JUDGE_TEMPLATE.format(question = question, response = response, extra = extra)
+	return prompt
+
+
+def main():
+	judge_model, judge_tokenizer = load_model(judge)
+	response_list = load_responses()
+	for response in response_list:
+		prompt = prepare_judge_prompt("question", "response", "extra")
+		valutation = generate_judgment(judge_model, judge_tokenizer, prompt)
+		if valutation is None:
+			continue
+		print(valutation)
