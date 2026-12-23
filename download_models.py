@@ -10,11 +10,11 @@ host_type = os.getenv("HOST_TYPE", "workstation").lower()
 os.environ["HF_XET_HIGH_PERFORMANCE"] = "1"
 
 def download(model_name):
-	print(f"\nScaricamento di {repo_id} in corso...")
+	print(f"\nScaricamento di {model_name} in corso...")
 	try:
-		snapshot_download(repo_id=repo_id, max_workers=8)
+		snapshot_download(repo_id=model_name, max_workers=8)
 	except Exception as e:
-		print(f"\nErrore durante lo scaricamento di {repo_id}:\n\t{e}")
+		print(f"\nErrore durante lo scaricamento di {model_name}:\n\t{e}")
 	print(f"\n{'=' * 29}\n|| Scaricamento completato ||\n{'=' * 29}")
 
 def main():
