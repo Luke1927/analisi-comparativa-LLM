@@ -37,6 +37,7 @@ Reply with ONLY a JSON object, with no text before or after it, in exactly this 
 
 PROMPT_FILE = "dataset/prompts.json"
 RESPONSE_FILE = "out/responses.jsonl"
+EVALUATION_FILE = "out/evaluations.jsonl"
 
 def load_prompts():
 	with open(PROMPT_FILE, "r", encoding="utf-8") as f:
@@ -151,16 +152,25 @@ def generate_judgment(model, tokenizer, prompt_text):
 	return parsed_data
 
 def prepare_judge_prompt(question, response, extra):
-	prompt = JUDGE_TEMPLATE.format(question = question, response = response, extra = extra)
-	return prompt
+	text = JUDGE_TEMPLATE.format(question = question, response = response, extra = extra)
+	return text
 
+def store_evaluation(evaluation):
+	line = json.dumps(evaluation)
+	with open(RESPONSE_FILE, "a", encoding="utf-8") as file:
+		file.write(line)
 
 def main():
 	judge_model, judge_tokenizer = load_model(judge)
 	response_list = load_responses()
+	prompt_dic = load_prompts()
 	for response in response_list:
-		prompt = prepare_judge_prompt("question", "response", "extra")
-		valutation = generate_judgment(judge_model, judge_tokenizer, prompt)
-		if valutation is None:
+		prompt_id = response["prompt_id"]
+		prompt = prompt_dic[prompt_id]
+		judge_prompt_text = prepare_judge_prompt(prompt["prompt"], response["response"], "extra")
+		evaluation = generate_judgment(judge_model, judge_tokenizer, judge_prompt_text)
+		if evaluation is None:
+			print(f"Evaluation failed for model: {response["model_name"]} prompt_id: {prompt_id}")
 			continue
-		print(valutation)
+		store_evaluation(evaluation)
+	print("done.")
