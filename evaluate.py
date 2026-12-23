@@ -160,6 +160,11 @@ def generate_judgment(model, tokenizer, prompt, response):
 	response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
 	judgment = parse_judgment(response)
 
+	if judgment is None: # retry once
+		judge_prompt_text += "\n\nYour previous reply was not valid. Reply with ONLY the JSON object, nothing else."
+		response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
+		judgment = parse_judgment(response)
+
 	# build basic record
 	record = {
 		"model_name": response["model_name"],
