@@ -1,6 +1,7 @@
 import json
 import re
 import time
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
@@ -33,6 +34,8 @@ Reply with ONLY a JSON object, with no text before or after it, in exactly this 
 {{"explanation": "<at most 3 sentences>", "accuracy": <1-5>, "instruction_following": <1-5>, "clarity": <1-5>, "overall": <1-10>, "language_ok": <true or false>}}"""
 # double brackets for escaping .format()
 
+
+PROMPT_FILE = "dataset/prompts.json"
 
 def load_prompts():
     with open(PROMPT_FILE, "r", encoding="utf-8") as file:
