@@ -50,7 +50,7 @@ def load_responses():
 	with open(RESPONSE_FILE, "r", encoding="utf-8") as f:
 		for line in f:
 			response_list.append(json.loads(line))
-	return {p["id"]: p for p in response_list}
+	return response_list
 
 def load_completed_prompts():
 	pass
@@ -63,7 +63,11 @@ def load_model(model_name):
 		bnb_4bit_compute_dtype=torch.float16,
 		bnb_4bit_quant_type="nf4",
 	)
-	tokenizer = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+	tokenizer = AutoTokenizer.from_pretrained(
+		model_name,
+		local_files_only=True,
+		fix_mistral_regex=True
+	)
 	model = AutoModelForCausalLM.from_pretrained(
 		model_name,
 		quantization_config=quant_config,
@@ -138,8 +142,8 @@ def parse_judgment(text):
 		return None
 
 	explanation = ""
-	if "explanation" in parsed_data:
-		explanation = parsed_data["explanation"].strip()
+	if "explanation" in data:
+		explanation = data["explanation"].strip()
 
 	parsed_data["explanation"] = explanation
 	return parsed_data
@@ -157,13 +161,13 @@ def generate_judgment(model, tokenizer, prompt, response):
 	truncated = response["token_number"] >= MAX_NEW_TOKENS
 	judge_prompt_text = prepare_judge_prompt(prompt["prompt"], response["response"], truncated)
 
-	response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
-	judgment = parse_judgment(response)
+	judge_response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
+	judgment = parse_judgment(judge_response)
 
 	if judgment is None: # retry once
 		judge_prompt_text += "\n\nYour previous reply was not valid. Reply with ONLY the JSON object, nothing else."
 		response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
-		judgment = parse_judgment(response)
+		judgment = parse_judgment(judge_response)
 
 	# build basic record
 	record = {
@@ -179,7 +183,7 @@ def generate_judgment(model, tokenizer, prompt, response):
 		"explanation": None,
 		"truncated_response": truncated,
 		"generation_time": generation_time,
-		"raw_output": response,
+		"raw_output": judge_response,
 	}
 
 	if judgment is None:
@@ -192,14 +196,18 @@ def generate_judgment(model, tokenizer, prompt, response):
 
 def store_record(record):
 	line = json.dumps(record)
-	with open(RESPONSE_FILE, "a", encoding="utf-8") as file:
+	with open(EVALUATION_FILE, "a", encoding="utf-8") as file:
 		file.write(line)
+		file.write("\n")
 
 def main():
 	judge_model, judge_tokenizer = load_model(judge)
 	response_list = load_responses()
 	prompt_dic = load_prompts()
-	for response in response_list:
+	tot = len(response_list)
+	for i in range(tot):
+		response = response_list[i]
+		print(f"Valutazione risposta {i + 1} di {tot}")
 		prompt_id = response["prompt_id"]
 		prompt = prompt_dic[prompt_id]
 		record = generate_judgment(judge_model, judge_tokenizer, prompt, response)
@@ -208,3 +216,6 @@ def main():
 			continue
 		store_record(record)
 	print("done.")
+
+if __name__ == "__main__":
+	main()
