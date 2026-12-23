@@ -7,7 +7,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
 from models import judge
 
-JUDGE_MAX_NEW_TOKENS = 1024
+JUDGE_MAX_NEW_TOKENS = 300
+MAX_NEW_TOKENS = 1024
 
 JUDGE_TEMPLATE = """You are an impartial judge. Evaluate the quality of an AI assistant's response to the user question below.
 
@@ -143,20 +144,49 @@ def parse_judgment(text):
 	parsed_data["explanation"] = explanation
 	return parsed_data
 
-def generate_judgment(model, tokenizer, prompt_text):
-	response, generation_time = generate_response(model, tokenizer, prompt_text)
-	parsed_data = parse_judgment(response)
-	if parsed_data is None:
-		return None
-	parsed_data["generation_time"] = generation_time
-	return parsed_data
-
-def prepare_judge_prompt(question, response, extra):
+def prepare_judge_prompt(question, response, truncated):
+	if truncated:
+		extra = "\n[Note] The response was cut off because it reached the length limit. Judge only what is present and do not penalize the cut-off itself.\n"
+	else:
+		extra = ""
 	text = JUDGE_TEMPLATE.format(question = question, response = response, extra = extra)
 	return text
 
-def store_evaluation(evaluation):
-	line = json.dumps(evaluation)
+def generate_judgment(model, tokenizer, prompt, response):
+	assert prompt["id"] == response["prompt_id"], "There's an inconsistency with the prompt IDs in the code"
+	truncated = response["token_number"] >= MAX_NEW_TOKENS
+	judge_prompt_text = prepare_judge_prompt(prompt["prompt"], response["response"], truncated)
+
+	response, generation_time = generate_response(model, tokenizer, judge_prompt_text)
+	judgment = parse_judgment(response)
+
+	# build basic record
+	record = {
+		"model_name": response["model_name"],
+		"prompt_id": prompt["id"],
+		"judge_model": judge,
+		"parse_ok": judgment is not None,
+		"accuracy": None,
+		"instruction_following": None,
+		"clarity": None,
+		"overall": None,
+		"language_ok": None,
+		"explanation": None,
+		"truncated_response": truncated,
+		"generation_time": generation_time,
+		"raw_output": response,
+	}
+
+	if judgment is None:
+		return record
+
+	# complete the record
+	for key, value in judgment.items():
+		record[key] = value
+	return record
+
+def store_record(record):
+	line = json.dumps(record)
 	with open(RESPONSE_FILE, "a", encoding="utf-8") as file:
 		file.write(line)
 
@@ -167,10 +197,9 @@ def main():
 	for response in response_list:
 		prompt_id = response["prompt_id"]
 		prompt = prompt_dic[prompt_id]
-		judge_prompt_text = prepare_judge_prompt(prompt["prompt"], response["response"], "extra")
-		evaluation = generate_judgment(judge_model, judge_tokenizer, judge_prompt_text)
-		if evaluation is None:
+		record = generate_judgment(judge_model, judge_tokenizer, prompt, response)
+		if record is None:
 			print(f"Evaluation failed for model: {response["model_name"]} prompt_id: {prompt_id}")
 			continue
-		store_evaluation(evaluation)
+		store_record(record)
 	print("done.")
