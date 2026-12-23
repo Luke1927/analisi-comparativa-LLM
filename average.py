@@ -1,4 +1,5 @@
 import json
+
 import numpy as np
 
 EVALUATION_FILE = "out/evaluations.jsonl"
@@ -18,7 +19,6 @@ def load_evaluations():
 			del data["generation_time"]
 			del data["raw_output"]
 			evaluation_list.append(data)
-	print("-"*20, len(evaluation_list))
 	return evaluation_list
 
 def make_empty_analysis():
