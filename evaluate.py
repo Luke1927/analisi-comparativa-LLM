@@ -105,7 +105,7 @@ def generate_response(model, tokenizer, prompt_text):  # judge
     return response, generation_time
 
 
-def judge(model, tokenizer, prompt_text):
+def generate_judgment(model, tokenizer, prompt_text):
     response, generation_time = generate_response(model, tokenizer, prompt_text)
     parsed_data = parse_judgment(response)
     if parsed_data is None:
