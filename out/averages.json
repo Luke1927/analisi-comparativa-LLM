@@ -1,0 +1,142 @@
+{
+	"meta-llama/Llama-3.2-1B-Instruct": {
+		"accuracy": {
+			"mu": 4.1875,
+			"sigma": 1.2409044080830722
+		},
+		"instruction_following": {
+			"mu": 4.3,
+			"sigma": 1.1335784048754634
+		},
+		"clarity": {
+			"mu": 4.2375,
+			"sigma": 1.1591349144944258
+		},
+		"overall": {
+			"mu": 7.4875,
+			"sigma": 3.2920121126751645
+		},
+		"size": 160,
+		"n_language_ok": 160
+	},
+	"meta-llama/Llama-3.2-3B-Instruct": {
+		"accuracy": {
+			"mu": 4.83125,
+			"sigma": 0.5387703012416329
+		},
+		"instruction_following": {
+			"mu": 4.8875,
+			"sigma": 0.46080771477916904
+		},
+		"clarity": {
+			"mu": 4.8625,
+			"sigma": 0.4935521755599908
+		},
+		"overall": {
+			"mu": 9.34375,
+			"sigma": 1.9398675051404928
+		},
+		"size": 160,
+		"n_language_ok": 160
+	},
+	"Qwen/Qwen3-1.7B": {
+		"accuracy": {
+			"mu": 4.3,
+			"sigma": 0.9407443861113389
+		},
+		"instruction_following": {
+			"mu": 4.2875,
+			"sigma": 0.9177928687890312
+		},
+		"clarity": {
+			"mu": 3.9,
+			"sigma": 1.2103718436910205
+		},
+		"overall": {
+			"mu": 7.05625,
+			"sigma": 3.1863907383589978
+		},
+		"size": 160,
+		"n_language_ok": 159
+	},
+	"Qwen/Qwen3-4B": {
+		"accuracy": {
+			"mu": 4.41875,
+			"sigma": 0.9115363061886235
+		},
+		"instruction_following": {
+			"mu": 4.44375,
+			"sigma": 0.8641967006995571
+		},
+		"clarity": {
+			"mu": 4.06875,
+			"sigma": 1.1408433010277967
+		},
+		"overall": {
+			"mu": 7.4875,
+			"sigma": 3.0842087721164404
+		},
+		"size": 160,
+		"n_language_ok": 160
+	},
+	"microsoft/Phi-4-mini-instruct": {
+		"accuracy": {
+			"mu": 4.71875,
+			"sigma": 0.73460767590599
+		},
+		"instruction_following": {
+			"mu": 4.79375,
+			"sigma": 0.6133603651198861
+		},
+		"clarity": {
+			"mu": 4.7625,
+			"sigma": 0.7372881051529314
+		},
+		"overall": {
+			"mu": 9.03125,
+			"sigma": 2.2483935237186574
+		},
+		"size": 160,
+		"n_language_ok": 159
+	},
+	"google/gemma-4-E2B-it": {
+		"accuracy": {
+			"mu": 4.8875,
+			"sigma": 0.4741769184597664
+		},
+		"instruction_following": {
+			"mu": 4.9125,
+			"sigma": 0.39350190596742984
+		},
+		"clarity": {
+			"mu": 4.925,
+			"sigma": 0.3072051431861127
+		},
+		"overall": {
+			"mu": 9.575,
+			"sigma": 1.4897566915439582
+		},
+		"size": 160,
+		"n_language_ok": 159
+	},
+	"google/gemma-4-E4B-it": {
+		"accuracy": {
+			"mu": 4.9125,
+			"sigma": 0.36033838263498935
+		},
+		"instruction_following": {
+			"mu": 4.89375,
+			"sigma": 0.41226318960101205
+		},
+		"clarity": {
+			"mu": 4.91875,
+			"sigma": 0.3156714074793598
+		},
+		"overall": {
+			"mu": 9.6375,
+			"sigma": 1.29656999425407
+		},
+		"size": 160,
+		"n_language_ok": 160
+	}
+}
