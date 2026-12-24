@@ -52,8 +52,16 @@ def load_responses():
 			response_list.append(json.loads(line))
 	return response_list
 
-def load_completed_prompts():
-	pass
+def load_completed_evaluations():
+	completed_evaluation_set = set()
+	with open(EVALUATION_FILE, "r", encoding="utf-8") as f:
+		for line in f:
+			evaluation = json.loads(line)
+			completed_evaluation_set.add( (
+				evaluation["model_name"],
+				evaluation["prompt_id"]
+			) )
+	return completed_evaluation_set
 
 
 def load_model(model_name):
@@ -201,12 +209,22 @@ def store_record(record):
 		file.write("\n")
 
 def main():
-	judge_model, judge_tokenizer = load_model(judge)
 	response_list = load_responses()
+	completed_evaluation_set = load_completed_evaluations()
+	responses_to_analyze = []
+	for response in response_list:
+		search_element = (
+			response["model_name"],
+			response["prompt_id"]
+		)
+		if not (search_element in completed_evaluation_set):
+			responses_to_analyze.append(response)
+
+	judge_model, judge_tokenizer = load_model(judge)
 	prompt_dic = load_prompts()
-	tot = len(response_list)
+	tot = len(responses_to_analyze)
 	for i in range(tot):
-		response = response_list[i]
+		response = responses_to_analyze[i]
 		print(f"Valutazione risposta {i + 1} di {tot}")
 		prompt_id = response["prompt_id"]
 		prompt = prompt_dic[prompt_id]
