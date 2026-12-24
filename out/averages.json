@@ -138,5 +138,45 @@
 		},
 		"size": 160,
 		"n_language_ok": 160
+	},
+	"Qwen/Qwen3-1.7B--thinking-stripped": {
+		"accuracy": {
+			"mu": 4.571428571428571,
+			"sigma": 0.8139289752589541
+		},
+		"instruction_following": {
+			"mu": 4.527472527472527,
+			"sigma": 0.8936978290702179
+		},
+		"clarity": {
+			"mu": 4.5054945054945055,
+			"sigma": 0.8817269066337367
+		},
+		"overall": {
+			"mu": 8.285714285714286,
+			"sigma": 2.649012730403513
+		},
+		"size": 91,
+		"n_language_ok": 91
+	},
+	"Qwen/Qwen3-4B--thinking-stripped": {
+		"accuracy": {
+			"mu": 4.758241758241758,
+			"sigma": 0.5806525192801277
+		},
+		"instruction_following": {
+			"mu": 4.6923076923076925,
+			"sigma": 0.6904737614243959
+		},
+		"clarity": {
+			"mu": 4.725274725274725,
+			"sigma": 0.6124340568392428
+		},
+		"overall": {
+			"mu": 8.516483516483516,
+			"sigma": 2.560746102481979
+		},
+		"size": 91,
+		"n_language_ok": 91
 	}
 }
