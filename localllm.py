@@ -5,7 +5,7 @@ MAX_NEW_TOKENS = 1024
 MODEL = "google/gemma-4-E2B-it",
 #MODEL = "google/gemma-4-E4B-it",
 
-def load_model(model_name):
+def load_model_wrapper(model_name):
 	print(f"Caricamento di {model_name}...")
 	quant_config = BitsAndBytesConfig(
 		load_in_4bit=True,
@@ -27,12 +27,14 @@ def load_model(model_name):
 	else:
 		print("Modello interamente su un singolo device:", model.device)
 
-	return model, tokenizer
+	model_wrapper = (model, tokenizer)
+	return model_wrapper
 
 
-def generate_response(model, tokenizer, prompt_text):
+def generate_response(input_msg, model_wrapper):
+	model, tokenizer = model_wrapper # unwrap the wrapper
 	# INPUT
-	message = [{"role": "user", "content": prompt_text}]
+	message = [{"role": "user", "content": input_msg}]
 	inputs = tokenizer.apply_chat_template(
 		message,
 		add_generation_prompt=True,
