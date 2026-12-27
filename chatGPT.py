@@ -1,105 +1,91 @@
-
-import os
+#import os
 from openai import OpenAI
 
-
-# V1
-BASE_URL = "https://mockgpt.wiremockapi.cloud/v1"
-API_KEY = "sk-mock"
-MODEL = "gpt-4o-mini"
-
-client = OpenAI(
-	api_key=API_KEY,
-	base_url=BASE_URL
-)
-
-def ask_gpt(prompt: str) -> str:
-	# client.responses.create(...)          # POST /v1/responses
-	# client.chat.completions.create(...)   # POST /v1/chat/completions
-	response = client.chat.completions.create(
-		model=MODEL,
-		messages=[
-			{
-				"role": "user",
-				"content": prompt
-			}
-		]
-	)
-	return response.choices[0].message.content
-
-answer = ask_gpt("Hello")
-print(answer)
-
-
-# V2 with instructions
-LUCE_INSTRUCTIONS = "..."
-age = 12
-instructions = LUCE_INSTRUCTIONS.format(age=age)
+client = None
 previous_response_id = None
+instruction_message = None
+welcome_message = None
 
-while True:
-	user_message = input("\nUtente: ")
 
-	if user_message.lower() == "esci":
-		break
+#BASE_URL = "https://mockgpt.wiremockapi.cloud/v1"
+BASE_URL = "http://127.0.0.1:5000/v1"
+API_KEY = "sk-fake-api"
+MODEL = "gpt-4o-mini"
+INSTRUCTION_MESSAGE_PATH = "instruction_message.txt"
+WELCOME_MESSAGE_PATH = "welcome_message.txt"
 
-	response = client.responses.create(
-		model="gpt-4o-mini",
-		instructions=instructions,
-		input=user_message,
-		previous_response_id=previous_response_id
+
+def init(age : int):
+	global instruction_message, welcome_message
+	with open(INSTRUCTION_MESSAGE_PATH, "r", encoding="utf-8") as fp:
+		instruction_message = fp.read().format(age=age)
+	with open(WELCOME_MESSAGE_PATH, "r", encoding="utf-8") as fp:
+		welcome_message = fp.read().format(age=age).replace("\n", "")
+	setConnection()
+
+
+def new_chat():
+	global previous_response_id
+	previous_response_id = None
+
+
+def setConnection():
+	global client
+	client = OpenAI(
+		api_key=API_KEY,
+		base_url=BASE_URL
 	)
+	new_chat()
 
-	print("\nLUCE:", response.output_text)
+
+def chat(input_msg : str, model: str = MODEL, web_search : bool = False, file_search : bool = False) -> str:
+	global previous_response_id
+
+	if any(x is None for x in (client, instruction_message, welcome_message)):
+		raise RuntimeError("Module is not initialized. Call init() first.")
+
+	# prompt
+	prompt = []
+	if previous_response_id == None:
+		prompt.extend([
+			{
+				"role": "developer",
+				"content": instruction_message
+			},
+			{
+				"role": "assistant",
+				"content": welcome_message
+			}
+		])
+	prompt.append({
+		"role": "user",
+		"content": input_msg
+	})
+
+	# tools
+	tools = []
+	if web_search:
+		tools.append({"type": "web_search"})
+	if file_search:
+		tools.append({
+			"type": "file_search",
+			"vector_store_ids": ["vs_..."]
+		})
+
+	# parameters (using kwargs)
+	kwargs = {
+		"model": model,
+		"input": prompt
+	}
+	if previous_response_id != None:
+		kwargs["previous_response_id"] = previous_response_id
+	if tools:
+		kwargs["tools"] = tools
+		kwargs["tool_choice"] = "auto"
+
+	# send, update, return
+	response = client.responses.create(**kwargs)
 	previous_response_id = response.id
 
-
-# V3 with tools
-LUCE_INSTRUCTIONS = "..."
-response = client.responses.create(
-	model="gpt-4o-mini",
-	tools=[
-		{"type": "web_search"}
-	],
-	tool_choice="auto",
-	input=[
-		{
-			"role": "developer",
-			"content": LUCE_INSTRUCTIONS # instructions inside input
-		},
-		{
-			"role": "user",
-			"content": user_message
-		}
-	]
-)
-
-# V4 test without previous_response_id
-
-_input = [
-	{
-		"role": "developer",
-		"content": LUCE_INSTRUCTIONS
-	}
-]
-
-while True:
-	user_message = input("\nUtente: ")
-	_input.append({
-		"role": "user",
-		"content": user_message
-	})
-	response = client.responses.create(
-		model="gpt-4o-mini",
-		tools=[
-			{"type": "web_search"}
-		],
-		tool_choice="auto",
-		input=_input
-	)
-	_output = response.output_text
-	_input.append({
-		"role": "assistant",
-		"content": _output
-	})
-	print("\nLUCE:", _output)
+	#print(response)
+	return response.output_text

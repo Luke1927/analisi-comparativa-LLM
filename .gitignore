@@ -17,3 +17,7 @@ pyrightconfig.json
 # etc
 local/
 test.py
+
+# domain specific
+instruction_message.txt
+welcome_message.txt

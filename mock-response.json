@@ -1,0 +1,62 @@
+{
+	"id": "resp_abc123",
+	"object": "response",
+	"created_at": 1766190000,
+	"status": "completed",
+	"background": false,
+	"billing": {
+		"payer": "developer"
+	},
+	"error": null,
+	"incomplete_details": null,
+	"instructions": null,
+	"max_output_tokens": null,
+	"max_tool_calls": null,
+	"model": "gpt-4o-mini-2024-07-18",
+	"output": [
+		{
+			"id": "msg_abc123",
+			"type": "message",
+			"status": "completed",
+			"role": "assistant",
+			"content": [
+				{
+					"type": "output_text",
+					"text": "4",
+					"annotations": []
+				}
+			]
+		}
+	],
+	"parallel_tool_calls": true,
+	"previous_response_id": null,
+	"reasoning": {
+		"effort": null,
+		"summary": null
+	},
+	"service_tier": "default",
+	"store": true,
+	"temperature": 1.0,
+	"text": {
+		"format": {
+			"type": "text"
+		}
+	},
+	"tool_choice": "auto",
+	"tools": [],
+	"top_p": 1.0,
+	"truncation": "disabled",
+	"usage": {
+		"input_tokens": 23,
+		"input_tokens_details": {
+			"cached_tokens": 0
+		},
+		"output_tokens": 1,
+		"output_tokens_details": {
+			"reasoning_tokens": 0
+		},
+		"total_tokens": 24
+	},
+	"user": null,
+	"metadata": {}
+}
